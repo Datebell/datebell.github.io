@@ -6,7 +6,12 @@
   if(/^[A-Za-z0-9._-]{1,40}$/.test(ct)){
     var href='https://apps.apple.com/app/apple-store/id'+APP+'?pt='+PT+'&ct='+encodeURIComponent(ct)+'&mt=8';
     d.querySelectorAll('a.store').forEach(function(a){a.href=href;});
+    // Google Play: the same tag goes in the install referrer (utm_campaign), read by Google Analytics for Firebase
+    var ref='utm_source=website&utm_medium=ad&utm_campaign='+ct;
+    d.querySelectorAll('a.play').forEach(function(a){a.href='https://play.google.com/store/apps/details?id=com.krobwan.app&referrer='+encodeURIComponent(ref);});
   }else ct='';
+  // Android visitors see Google Play first
+  if(/Android/i.test(navigator.userAgent||''))d.querySelectorAll('a.play').forEach(function(a){a.parentNode.insertBefore(a,a.parentNode.querySelector('a.store'));});
   // keep ?ct and ?lang when moving between Home and Features
   d.querySelectorAll('a.keepq').forEach(function(a){
     var u=a.getAttribute('href'),h='';var i=u.indexOf('#');if(i>=0){h=u.slice(i);u=u.slice(0,i);}
@@ -17,6 +22,7 @@
 
   var BADGE={th:'https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/th-th',en:'/img/badge-en.svg'};
   var BADGE_ALT={th:'ดาวน์โหลดบน App Store',en:'Download on the App Store'};
+  var PLAY_ALT={th:'ดาวน์โหลดบน Google Play',en:'Get it on Google Play'};
   var TITLE=window.DB_TITLE||{th:'Datebell',en:'Datebell'};
   var lang,hooks=[];
   // guide pages are one language per URL (good for search): <html lang="en" data-fixed>
@@ -27,6 +33,7 @@
     d.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.set===l?'true':'false');});
     d.querySelectorAll('img[data-src]').forEach(function(im){im.src=im.dataset.src.replace('{l}',l);});
     d.querySelectorAll('img.badgeImg').forEach(function(b){b.onerror=function(){b.onerror=null;b.src=BADGE.en;};b.src=BADGE[l];b.alt=BADGE_ALT[l];});
+    d.querySelectorAll('img.playImg').forEach(function(b){b.src='img/play-badge-'+l+'.png';b.alt=PLAY_ALT[l];});
     hooks.forEach(function(f){f(l);});
   }
   d.querySelectorAll('.lang button').forEach(function(b){b.onclick=function(){setLang(b.dataset.set);};});
