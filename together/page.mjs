@@ -140,9 +140,6 @@ function draw() {
   const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(when).toUpperCase();
   label(get('ics'), appleTile(weekday, day), 'Apple Calendar');
   label(get('google'), googleTile(day), 'Google Calendar');
-  get('calnote').textContent = all
-    ? tr('ถ้าเพื่อนเลื่อนนัด ปฏิทินจะไม่เปลี่ยนตาม', 'Changes to the plan won’t sync.')
-    : tr('ปฏิทินจะกันเวลาไว้ 1 ชั่วโมง ถ้าเพื่อนเลื่อนนัด ปฏิทินจะไม่เปลี่ยนตาม', 'Your calendar will block 1 hour. Changes to the plan won’t sync.');
 }
 if (result?.event) {
   // A stable UID for repeat downloads of this snapshot, unrelated to the private ID.
