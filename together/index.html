@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Datebell · Together</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #fff;
+      --text: #111f23;
+      --sub: #52636a;
+      --action: #006b72;
+      --on: white;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000;
+        --text: #f5fafb;
+        --sub: #bacace;
+        --action: #62e3e4;
+        --on: #04262b;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      margin: auto;
+      max-width: 475px;
+      font:
+        17px/1.45 -apple-system,
+        system-ui,
+        'Thonburi',
+        sans-serif;
+      -webkit-text-size-adjust: 100%;
+      text-align: center;
+      padding-bottom: 18px;
+    }
+    header,
+    header span,
+    .row,
+    section {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    header {
+      justify-content: space-between;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      margin: 10px 20px 22px;
+    }
+    header img {
+      border-radius: 9px;
+    }
+    button,
+    a {
+      appearance: none;
+      background: none;
+      font: inherit;
+      font-weight: 600;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      line-height: 1.35;
+      padding: 6px;
+      border: 0;
+      text-decoration: none;
+    }
+    button {
+      font-size: 15px;
+      color: var(--action);
+    }
+    h1 {
+      font-size: clamp(28px, 8vw, 34px);
+      font-weight: 700;
+      letter-spacing: normal;
+      line-height: 1.36;
+      margin: 6px 20px;
+      overflow-wrap: anywhere;
+      text-wrap: balance;
+    }
+    p {
+      color: var(--sub);
+      margin: 6px 24px;
+      font-size: 15px;
+      text-wrap: pretty;
+    }
+    #intro {
+      font-weight: 600;
+      color: var(--action);
+    }
+    #when {
+      font-size: 17px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--sub);
+      line-height: 1.5;
+      margin-inline: 10px;
+    }
+    #when span {
+      white-space: nowrap;
+      display: inline-block;
+    }
+    #art {
+      position: relative;
+      width: 100%;
+      isolation: isolate;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    #cover {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    #art.single img {
+      max-width: 198px;
+      margin: auto;
+    }
+    #art.single .walker {
+      display: none;
+    }
+    .walker {
+      position: absolute;
+      aspect-ratio: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .walker img {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+    section {
+      margin: 2px 12px 14px;
+      color: var(--action);
+    }
+    #days {
+      font-size: 24px;
+      line-height: 1.4;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    #open {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--on);
+      background: var(--action);
+      border: 0;
+      margin: 10px 24px 3px;
+      display: flex;
+      border-radius: 16px;
+      min-height: 62px;
+    }
+    .row {
+      margin: 10px 24px 14px;
+      gap: 10px;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .row a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      border-radius: 16px;
+      border: 1.5px solid var(--sub);
+      font-size: 16px;
+      font-weight: 600;
+    }
+    #note,
+    #duration {
+      font-size: 15px;
+      line-height: 1.5;
+      margin-block: 0;
+      text-wrap: balance;
+    }
+    footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    footer a {
+      font-size: 15px;
+      color: var(--action);
+      margin-top: 6px;
+    }
+    .igb {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      font-size: 15px;
+      color: var(--sub);
+      margin-top: 10px;
+    }
+    .igb img {
+      width: 32px;
+      height: 32px;
+      flex: none;
+    }
+    .igb b {
+      color: var(--text);
+      font-weight: 600;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+  <header>
+    <span><img src="icon.png" width="34" height="34" alt="" />Datebell</span
+    ><button id="lang" type="button">ไทย</button>
+  </header>
+  <main hidden>
+    <p id="intro"></p>
+    <h1 dir="auto"></h1>
+    <div id="when"></div>
+    <div id="art"><img id="cover" alt="" /></div>
+    <section id="event"><strong id="days"></strong></section>
+    <a id="open"></a>
+    <div class="row" id="cal">
+      <a id="ics" download="Datebell.ics"></a>
+      <a id="google" rel="noreferrer noopener" target="_blank">Add to Google Calendar</a>
+    </div>
+    <p id="note"></p>
+    <p id="duration"></p>
+  </main>
+  <footer>
+    <a id="download" href="https://apps.apple.com/app/id6821503223">Datebell · App Store</a>
+    <a class="igb" href="https://www.instagram.com/datebell.app/" target="_blank" rel="noopener"
+      ><img src="../img/instagram-glyph.webp" alt="" width="32" height="32" /><span id="ig"
+        >Follow <b>@datebell.app</b> on Instagram</span
+      ></a
+    >
+  </footer>
+  <script type="module" src="page.mjs"></script>
+</html>
