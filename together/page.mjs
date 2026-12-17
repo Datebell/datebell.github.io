@@ -74,6 +74,17 @@ if (result) {
     play();
   } else get('art').className = 'single';
 }
+// Small calendar tiles that show the invitation's own day, drawn here (no third-party logo files).
+function label(el, icon, text) {
+  const span = document.createElement('span');
+  span.textContent = text;
+  el.innerHTML = icon;
+  el.append(span);
+}
+const appleTile = (weekday, day) =>
+  `<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#fff" stroke="#d9dde0"/><text x="15" y="10.5" text-anchor="middle" font-size="7" font-weight="700" fill="#e5342f" font-family="-apple-system,system-ui,sans-serif">${weekday}</text><text x="15" y="24.5" text-anchor="middle" font-size="14" font-weight="500" fill="#111" font-family="-apple-system,system-ui,sans-serif">${day}</text></svg>`;
+const googleTile = (day) =>
+  `<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#fff" stroke="#d9dde0"/><rect x="5" y="5" width="20" height="20" rx="3" fill="#fff" stroke="#4285f4" stroke-width="2"/><path d="M5 9h20" stroke="#4285f4" stroke-width="3"/><path d="M20 25h5v-5z" fill="#34a853"/><text x="15" y="21.5" text-anchor="middle" font-size="10" font-weight="700" fill="#4285f4" font-family="system-ui,sans-serif">${day}</text></svg>`;
 function draw() {
   document.documentElement.lang = th ? 'th' : 'en';
   get('lang').textContent = tr('English', 'ไทย');
@@ -93,9 +104,11 @@ function draw() {
   }
   title.textContent = event?.name ?? tr('เข้ากลุ่มใน Datebell', 'Join a group in Datebell');
   get('open').href = open;
-  get('open').textContent = invite
-    ? tr('ดูกลุ่มใน Datebell', 'Preview group in Datebell')
-    : tr('เปิดใน Datebell', 'Open in Datebell');
+  label(
+    get('open'),
+    '<img src="icon.png" width="30" height="30" alt="" />',
+    invite ? tr('ดูกลุ่มใน Datebell', 'Preview group in Datebell') : tr('เปิดใน Datebell', 'Open in Datebell'),
+  );
   const note = invite ? tr('ลิงก์เข้ากลุ่มมีอายุ 7 วัน', 'Group invites last 7 days.') : '';
   get('note').textContent = note;
   if (!event) return;
@@ -117,8 +130,10 @@ function draw() {
       : days === 0
         ? tr('วันนี้', 'Today')
         : tr('ผ่านแล้ว', 'Past');
-  get('ics').textContent = tr('เพิ่มลง Apple Calendar', 'Add to Apple Calendar');
-  get('google').textContent = tr('เพิ่มลง Google Calendar', 'Add to Google Calendar');
+  const day = String(when.getDate());
+  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(when).toUpperCase();
+  label(get('ics'), appleTile(weekday, day), tr('เพิ่มลง Apple Calendar', 'Add to Apple Calendar'));
+  label(get('google'), googleTile(day), tr('เพิ่มลง Google Calendar', 'Add to Google Calendar'));
   get('duration').textContent =
     tr('บันทึกลงปฏิทินครั้งเดียว', 'One-time calendar copy') + (all ? '' : tr(' · 1 ชม.', ' · 1 hour'));
 }
