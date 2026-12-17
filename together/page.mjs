@@ -80,7 +80,12 @@ function label(el, icon, text) {
   span.textContent = text;
   el.innerHTML = icon;
   el.append(span);
+  el.insertAdjacentHTML('beforeend', el.id === 'open' ? arrow : chevron);
 }
+const arrow =
+  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const chevron =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:.6"><path d="m9 6 6 6-6 6"/></svg>';
 const appleTile = (weekday, day) =>
   `<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#fff" stroke="#d9dde0"/><text x="15" y="10.5" text-anchor="middle" font-size="7" font-weight="700" fill="#e5342f" font-family="-apple-system,system-ui,sans-serif">${weekday}</text><text x="15" y="24.5" text-anchor="middle" font-size="14" font-weight="500" fill="#111" font-family="-apple-system,system-ui,sans-serif">${day}</text></svg>`;
 const googleTile = (day) =>
@@ -88,7 +93,8 @@ const googleTile = (day) =>
 function draw() {
   document.documentElement.lang = th ? 'th' : 'en';
   get('lang').textContent = tr('English', 'ไทย');
-  get('ig').innerHTML = tr('ติดตาม <b>@datebell.app</b> บน Instagram', 'Follow <b>@datebell.app</b> on Instagram');
+  get('need').textContent = tr('ยังไม่มี Datebell?', 'Need Datebell?');
+  get('caltitle').textContent = tr('เพิ่มลงปฏิทิน', 'Add to calendar');
   document.querySelector('main').hidden = false;
   const { event, invite, open } = result ?? {};
   get('event').hidden = get('cal').hidden = !event;
@@ -106,7 +112,7 @@ function draw() {
   get('open').href = open;
   label(
     get('open'),
-    '<img src="icon.png" width="30" height="30" alt="" />',
+    '',
     invite ? tr('ดูกลุ่มใน Datebell', 'Preview group in Datebell') : tr('เปิดใน Datebell', 'Open in Datebell'),
   );
   const note = invite ? tr('ลิงก์เข้ากลุ่มมีอายุ 7 วัน', 'Group invites last 7 days.') : '';
@@ -132,10 +138,11 @@ function draw() {
         : tr('ผ่านแล้ว', 'Past');
   const day = String(when.getDate());
   const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(when).toUpperCase();
-  label(get('ics'), appleTile(weekday, day), tr('เพิ่มลง Apple Calendar', 'Add to Apple Calendar'));
-  label(get('google'), googleTile(day), tr('เพิ่มลง Google Calendar', 'Add to Google Calendar'));
-  get('duration').textContent =
-    tr('บันทึกลงปฏิทินครั้งเดียว', 'One-time calendar copy') + (all ? '' : tr(' · 1 ชม.', ' · 1 hour'));
+  label(get('ics'), appleTile(weekday, day), 'Apple Calendar');
+  label(get('google'), googleTile(day), 'Google Calendar');
+  get('calnote').textContent = all
+    ? tr('ถ้าเพื่อนเลื่อนนัด ปฏิทินจะไม่เปลี่ยนตาม', 'Changes to the plan won’t sync.')
+    : tr('ปฏิทินจะกันเวลาไว้ 1 ชั่วโมง ถ้าเพื่อนเลื่อนนัด ปฏิทินจะไม่เปลี่ยนตาม', 'Your calendar will block 1 hour. Changes to the plan won’t sync.');
 }
 if (result?.event) {
   // A stable UID for repeat downloads of this snapshot, unrelated to the private ID.
