@@ -1,6 +1,6 @@
 // Fragments stay in the browser. Never insert decoded strings into HTML or URL paths.
 export function parse(hash, art) {
-  if (!hash.startsWith('#') || hash.length > 4096) return null;
+  if (!hash.startsWith('#') || hash.length > 24576) return null;
   const args = new URLSearchParams(hash.slice(1));
   const invite = args.get('invite'),
     key = args.get('event');
@@ -8,7 +8,7 @@ export function parse(hash, art) {
   const open = 'thuengwela://groups?';
   if (invite && !args.has('copy')) return { open: open + 'invite=' + invite, invite };
   try {
-    const { name, date, at, lead, cover } = JSON.parse(args.get('copy'));
+    const { name, date, at, lead, cover, mapUrl } = JSON.parse(args.get('copy'));
     if (typeof name !== 'string' || !name.trim() || name.length > 80 || /[\u0000-\u001f\u007f]/u.test(name))
       return null;
     if (
@@ -27,7 +27,24 @@ export function parse(hash, art) {
           Math.abs(at - Date.parse(date + 'T12:00:00Z')) > 93600000
     )
       return null;
-    const event = { name, date, at, lead, cover };
+    if (
+      mapUrl !== undefined &&
+      (typeof mapUrl !== 'string' ||
+        mapUrl.length > 2048 ||
+        /[\s\\\u0000-\u001f]/.test(mapUrl) ||
+        !/^https:\/\/(?:(?:maps\.apple\.com|maps\.apple|maps\.app\.goo\.gl|maps\.google\.com)\/|(?:(?:www\.)?google\.com|goo\.gl)\/maps(?:[/?]|$))/.test(
+          mapUrl,
+        ))
+    )
+      return null;
+    const event = {
+      name,
+      date,
+      at,
+      lead,
+      cover,
+      ...(mapUrl ? { mapUrl } : {}),
+    };
     return {
       event,
       invite,
@@ -61,7 +78,7 @@ function fold(line) {
   }
   return out;
 }
-export function calendar({ name, date, at }, uid, now = new Date()) {
+export function calendar({ name, date, at, mapUrl }, uid, now = new Date()) {
   const day = at === null;
   const start = day ? date.replaceAll('-', '') : stamp(new Date(at));
   const end = day ? stamp(new Date(Date.parse(date) + 86400000)).slice(0, 8) : stamp(new Date(at + 3600000));
@@ -74,6 +91,7 @@ export function calendar({ name, date, at }, uid, now = new Date()) {
     'UID:' + uid + '@datebell.github.io',
     'DTSTAMP:' + stamp(now),
     'SUMMARY:' + name.replace(/[\\,;]/g, (c) => '\\' + c),
+    ...(mapUrl ? ['LOCATION:' + mapUrl.replace(/[\\,;]/g, (c) => '\\' + c)] : []),
     'DTSTART' + param + start,
     'DTEND' + param + end,
     'END:VEVENT',
@@ -84,6 +102,7 @@ export function calendar({ name, date, at }, uid, now = new Date()) {
   google.search = new URLSearchParams({
     action: 'TEMPLATE',
     text: name,
+    ...(mapUrl ? { location: mapUrl } : {}),
     dates: start + '/' + end,
   }).toString();
   return { ics: lines.map(fold).join('\r\n'), google: String(google) };

@@ -95,6 +95,10 @@ function draw() {
   get('lang').textContent = tr('English', 'ไทย');
   get('need').textContent = tr('ยังไม่มี Datebell?', 'Need Datebell?');
   get('caltitle').textContent = tr('เพิ่มลงปฏิทิน', 'Add to calendar');
+  get('calendar-hint').textContent = tr(
+    'ถ้าเลื่อนนัด เวลาในปฏิทินจะไม่เปลี่ยนตาม',
+    'If plans change, your calendar keeps the original time.',
+  );
   document.querySelector('main').hidden = false;
   const { event, invite, open } = result ?? {};
   get('event').hidden = get('cal').hidden = !event;
@@ -118,6 +122,11 @@ function draw() {
   const note = invite ? tr('ลิงก์เข้ากลุ่มมีอายุ 7 วัน', 'Group invites last 7 days.') : '';
   get('note').textContent = note;
   if (!event) return;
+  if (event.mapUrl) {
+    get('map').hidden = false;
+    get('map').href = event.mapUrl;
+    get('map').textContent = tr('เปิดแผนที่', 'Open map');
+  }
   const all = event.at === null,
     when = new Date(event.at ?? event.date + 'T12:00:00');
   const days = Math.round((civil(when) - civil(new Date())) / 86400000);

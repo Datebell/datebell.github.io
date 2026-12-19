@@ -16,8 +16,8 @@
       --text: #111f23;
       --sub: #52636a;
       --line: #e1e7e9;
-      --action: #006b72;
-      --on: white;
+      --action: #ffbd42;
+      --on: #121212;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -25,8 +25,6 @@
         --text: #f5fafb;
         --sub: #bacace;
         --line: #2a3437;
-        --action: #62e3e4;
-        --on: #04262b;
       }
     }
     * {
@@ -84,7 +82,7 @@
     }
     button {
       font-size: 15px;
-      color: var(--action);
+      color: var(--text);
     }
     h1 {
       font-size: clamp(28px, 8vw, 34px);
@@ -103,7 +101,7 @@
     }
     #intro {
       font-weight: 600;
-      color: var(--action);
+      color: var(--text);
     }
     #when {
       font-size: 17px;
@@ -150,7 +148,7 @@
     }
     section {
       margin: 2px 12px 14px;
-      color: var(--action);
+      color: var(--text);
     }
     #days {
       font-size: 24px;
@@ -174,8 +172,16 @@
       border: 0;
       margin: 10px 24px 3px;
       display: flex;
-      border-radius: 16px;
-      min-height: 62px;
+      border-radius: 28px;
+      min-height: 56px;
+      box-shadow: inset 0 2px 3px #ffffff88, inset 0 -2px 2px #7d4b0029, 0 3px 7px #00000014;
+    }
+    #open:active {
+      background: #f2a621;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #open { transition: transform .12s ease-out; }
+      #open:active { transform: scale(.98); }
     }
     .row {
       margin: 6px 24px 0;
@@ -200,6 +206,9 @@
     .row summary .chev {
       transition: transform 0.2s;
     }
+    @media (prefers-reduced-motion: reduce) {
+      .row summary .chev { transition: none; }
+    }
     .row[open] summary .chev {
       transform: rotate(180deg);
     }
@@ -215,6 +224,8 @@
     .row a span {
       flex: 1;
     }
+    #calendar-hint { text-align: center; padding-bottom: 12px; margin-inline: 4px; }
+    #calendar-hint,
     #note {
       font-size: 15px;
       line-height: 1.5;
@@ -232,12 +243,15 @@
       margin: 20px 0 0;
     }
     footer a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
       font-weight: 600;
-      color: var(--action);
+      color: var(--text);
     }
     [hidden] {
       display: none !important;
     }
+    #map:not([hidden]) { display: inline-block; padding: 12px; text-decoration: underline; }
   </style>
   <header>
     <span><img src="icon.png" width="34" height="34" alt="" />Datebell</span
@@ -247,6 +261,7 @@
     <p id="intro"></p>
     <h1 dir="auto"></h1>
     <div id="when"></div>
+    <a hidden id="map" target="_blank" rel="noopener noreferrer"></a>
     <div id="art"><img id="cover" alt="" /></div>
     <section id="event"><strong id="days"></strong></section>
     <a id="open"></a>
@@ -256,6 +271,7 @@
         <span id="caltitle">Add to calendar</span>
         <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </summary>
+      <p id="calendar-hint"></p>
       <a id="ics" download="Datebell.ics"></a>
       <a id="google" rel="noreferrer noopener" target="_blank"></a>
     </details>
