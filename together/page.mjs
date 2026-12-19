@@ -1,23 +1,124 @@
 import { trailColumns, trailRows, trailFrame, trailTicks } from './motion.mjs';
 import { art, hikers } from './art.mjs';
+import { animatedCovers, countdownClock, sceneFor } from './living.mjs';
 import { parse, calendar } from './date.mjs';
-const get = (id) => document.getElementById(id),
-  result = parse(location.hash, art);
+import { token, loadEvent, drawGuest } from './rsvp.mjs';
+const get = (id) => document.getElementById(id);
+document.documentElement.lang = navigator.language.startsWith('th') ? 'th' : 'en';
+window.addEventListener('hashchange', () => location.reload());
+const snapshot = token ? await loadEvent() : null;
+const result = parse(snapshot ? '#copy=' + encodeURIComponent(JSON.stringify(snapshot)) : location.hash, art);
 let th = navigator.language.startsWith('th');
 const tr = (a, b) => (th ? a : b);
 const civil = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 const night = matchMedia('(prefers-color-scheme:dark)'),
   reduced = matchMedia('(prefers-reduced-motion:reduce)');
-const trail = !result?.event?.cover || ['travel', 'peaks', 'beach', 'road'].includes(result.event.cover);
-function backdrop() {
-  get('cover').src = trail
-    ? (result?.event?.cover === 'beach' ? 'coast-' : '') + (night.matches ? 'night.svg' : 'day.svg')
-    : 'cover-' + result.event.cover + '.png';
+const living = !!result?.event?.cover;
+let refreshCountdown;
+function livingScene(event) {
+  const host = get('art'),
+    image = get('cover'),
+    movie = document.createElement('video');
+  const count = document.createElement('strong'),
+    toggle = document.createElement('button');
+  host.className = 'living';
+  movie.muted = movie.loop = movie.playsInline = true;
+  movie.preload = 'none';
+  movie.setAttribute('aria-hidden', 'true');
+  toggle.id = 'motion';
+  toggle.type = 'button';
+  host.append(movie, count, toggle);
+  let scene,
+    paused = reduced.matches,
+    timeout;
+  function motion() {
+    toggle.textContent = paused ? '▶' : 'Ⅱ';
+    toggle.setAttribute(
+      'aria-label',
+      paused ? tr('เล่นภาพเคลื่อนไหว', 'Play animation') : tr('หยุดภาพเคลื่อนไหว', 'Pause animation'),
+    );
+    if (document.hidden || paused) {
+      movie.pause();
+      return;
+    }
+    if (!movie.hasAttribute('src')) movie.src = scene + '.mp4';
+    movie.play().catch(() => {
+      if (movie.paused && !document.hidden && !paused) {
+        paused = true;
+        motion();
+      }
+    });
+  }
+  toggle.onclick = () => {
+    paused = !paused;
+    motion();
+  };
+  reduced.addEventListener('change', () => {
+    paused = reduced.matches;
+    motion();
+  });
+  movie.onerror = () => {
+    movie.hidden = true;
+    toggle.hidden = true;
+  };
+  const date = new Date(event.at ?? event.date + 'T12:00:00');
+  function tick() {
+    clearTimeout(timeout);
+    if (document.hidden) return;
+    const now = new Date(),
+      left = Math.round((civil(date) - civil(now)) / 86400000);
+    const next = sceneFor(event.cover, left === 0);
+    if (next !== scene) {
+      scene = next;
+      host.classList.toggle('night', scene === 'concert');
+      image.src = scene + '.jpg';
+      movie.pause();
+      movie.removeAttribute('src');
+      movie.load();
+      movie.hidden = toggle.hidden = false;
+      motion();
+    }
+    const clock = countdownClock(event.at, now.getTime());
+    if (clock || left <= 1) {
+      count.textContent =
+        clock ??
+        (left < 0 ? tr('ผ่านแล้ว', 'Past') : left === 0 ? tr('วันนี้', 'Today') : tr('พรุ่งนี้', 'Tomorrow'));
+    } else {
+      const n = document.createElement('b'),
+        unit = document.createElement('small');
+      n.textContent = String(left);
+      if (left > 99) n.style.fontSize = left > 999 ? '10cqw' : '15cqw';
+      unit.textContent = tr('วัน', 'days');
+      count.replaceChildren(n, ' ', unit);
+    }
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+    const timerStarts =
+      event.at !== null && event.at - now.getTime() >= 86400000 ? event.at - 86400000 + 1000 : Infinity;
+    timeout = setTimeout(
+      tick,
+      clock
+        ? 1000 - now.getMilliseconds()
+        : Math.min(60000, Math.max(200, Math.min(midnight, timerStarts) - now.getTime())),
+    );
+  }
+  refreshCountdown = () => {
+    tick();
+    motion();
+  };
+  document.addEventListener('visibilitychange', refreshCountdown);
+  tick();
 }
-if (result) {
+function backdrop() {
+  get('cover').src = night.matches ? 'night.svg' : 'day.svg';
+}
+if (living && animatedCovers.includes(result.event.cover)) livingScene(result.event);
+else if (living) {
+  get('art').className = 'single';
+  get('cover').src = 'cover-' + result.event.cover + '.png';
+} else if (result) {
   backdrop();
   night.addEventListener('change', backdrop);
-  if (trail) {
+  {
     const sprites = hikers.map(({ x, foot, size, id }) => {
       const el = document.createElement('div'),
         img = new Image();
@@ -72,7 +173,7 @@ if (result) {
     document.addEventListener('visibilitychange', play);
     reduced.addEventListener('change', play);
     play();
-  } else get('art').className = 'single';
+  }
 }
 // Small calendar tiles that show the invitation's own day, drawn here (no third-party logo files).
 function label(el, icon, text) {
@@ -91,6 +192,10 @@ const appleTile = (weekday, day) =>
 const googleTile = (day) =>
   `<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#fff" stroke="#d9dde0"/><rect x="5" y="5" width="20" height="20" rx="3" fill="#fff" stroke="#4285f4" stroke-width="2"/><path d="M5 9h20" stroke="#4285f4" stroke-width="3"/><path d="M20 25h5v-5z" fill="#34a853"/><text x="15" y="21.5" text-anchor="middle" font-size="10" font-weight="700" fill="#4285f4" font-family="system-ui,sans-serif">${day}</text></svg>`;
 function draw() {
+  if (token && !snapshot && !get('notice').hidden) {
+    get('lang').hidden = true;
+    return;
+  }
   document.documentElement.lang = th ? 'th' : 'en';
   get('lang').textContent = tr('English', 'ไทย');
   get('need').textContent = tr('ยังไม่มี Datebell?', 'Need Datebell?');
@@ -113,14 +218,24 @@ function draw() {
     return;
   }
   title.textContent = event?.name ?? tr('เข้ากลุ่มใน Datebell', 'Join a group in Datebell');
-  get('open').href = open;
+  get('open').href = snapshot ? open + '&suggest=1' : open;
   label(
     get('open'),
     '',
-    invite ? tr('ดูกลุ่มใน Datebell', 'Preview group in Datebell') : tr('เปิดใน Datebell', 'Open in Datebell'),
+    living
+      ? invite
+        ? tr('นับถอยหลังด้วยกัน', 'Count down together')
+        : tr('บันทึกใน Datebell', 'Save in Datebell')
+      : invite
+        ? tr('ดูกลุ่มใน Datebell', 'Preview group in Datebell')
+        : tr('เปิดใน Datebell', 'Open in Datebell'),
   );
   const note = invite ? tr('ลิงก์เข้ากลุ่มมีอายุ 7 วัน', 'Group invites last 7 days.') : '';
-  get('note').textContent = note;
+  get('note').textContent =
+    living && !invite
+      ? tr('สำเนานี้จะไม่เปลี่ยนตามหากเลื่อนนัด', 'This copy keeps the original date.')
+      : note;
+  refreshCountdown?.();
   if (!event) return;
   if (event.mapUrl) {
     get('map').hidden = false;
@@ -132,7 +247,9 @@ function draw() {
   const days = Math.round((civil(when) - civil(new Date())) / 86400000);
   const locale = th ? 'th-TH' : 'en-GB';
   const date = document.createElement('span');
-  date.textContent = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(when);
+  date.textContent = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+  }).format(when);
   get('when').replaceChildren(date);
   if (!all) {
     const time = document.createElement('span');
@@ -149,6 +266,7 @@ function draw() {
   const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(when).toUpperCase();
   label(get('ics'), appleTile(weekday, day), 'Apple Calendar');
   label(get('google'), googleTile(day), 'Google Calendar');
+  if (snapshot) drawGuest();
 }
 if (result?.event) {
   // A stable UID for repeat downloads of this snapshot, unrelated to the private ID.
@@ -163,5 +281,4 @@ get('lang').onclick = () => {
   th = !th;
   draw();
 };
-window.addEventListener('hashchange', () => location.reload());
 draw();
