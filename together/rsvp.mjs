@@ -6,7 +6,8 @@ if (/^[a-f0-9]{48}$/.test(poll ?? '')) location.replace(endpoint + '#' + poll);
 export const token = tag.get('e');
 const get = (id) => document.getElementById(id);
 let data,
-  pending = false;
+  pending = false,
+  editing = false;
 const read = (k) => {
   try {
     return localStorage.getItem(k);
@@ -101,31 +102,77 @@ export function drawGuest() {
   };
   get('nick').oninput = get('show').onchange = edited;
   get('rsvp').hidden = false;
+  const ended = data.ended ?? data.closed;
+  const format = (v) =>
+    typeof v === 'number'
+      ? new Date(v).toLocaleString(document.documentElement.lang, {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+        })
+      : v;
+  const info = [];
+  if (data.previous) info.push(format(data.previous) + ' → ' + format(data.event.at ?? data.event.date));
+  if (data.deadline && !data.closed) info.push(t('ตอบก่อน ', 'Reply by ') + format(data.deadline));
+  get('changes').hidden = !info.length;
+  get('changes').textContent = info.join(' · ');
+  const follow = get('follow');
+  follow.hidden = ended || mine?.choice === 'no' || !get('refresh').hidden;
+  follow.textContent = mine?.choice
+    ? t('ติดตามการเปลี่ยนแปลงใน Datebell', 'Follow updates in Datebell')
+    : t('เปิดใน Datebell', 'Open in Datebell');
+  follow.href = 'thuengwela://invitation?token=' + token + '&key=' + secret;
   const preview = !mine?.choice;
-  get('open').hidden = mine?.choice === 'no' || data.closed || (preview && data.event.at === null);
-  get('open').classList.toggle('preview', preview);
-  get('cal').hidden = data.closed;
+  const saved = !!mine?.choice && !editing;
+  const edit = get('edit-reply');
+  edit.hidden = !saved || data.closed || !get('refresh').hidden;
+  edit.textContent = t('แก้คำตอบ', 'Edit my reply');
+  edit.onclick = () => {
+    editing = true;
+    get('status').textContent = '';
+    drawGuest();
+    get('nick').focus();
+  };
+  follow.classList.toggle('preview', !saved);
+  get('benefit').hidden = !saved || follow.hidden;
+  get('benefit').textContent =
+    data.event.mapUrl && data.event.at
+      ? t(
+          'ดูเวลาใหม่และตั้งเตือนก่อนออกเดินทางได้ในแอป',
+          'Check for changes and set a time-to-leave reminder.',
+        )
+      : t('เปิดแอปเพื่อดูเวลาล่าสุดของนัดนี้', 'Check the latest time when you open the app.');
+  get('event').hidden = !['travel', 'air', 'road', 'beach', 'peaks'].includes(data.event.cover);
+  get('open').hidden = true;
+
+  get('cal').hidden = ended;
   get('days').style.fontSize = '18px';
-  get('intro').textContent = t('เพื่อนชวนคุณ', 'You’re invited');
-  get('open').querySelector('span').textContent = preview
-    ? t('ดูเวลานี้ใน Datebell', 'Check this time in Datebell')
-    : t('ตั้งเตือนใน Datebell', 'Set a reminder in Datebell');
+  get('intro').textContent = saved
+    ? t('✓ ส่งคำตอบแล้ว', '✓ Reply saved')
+    : t('เพื่อนชวนคุณ', 'You’re invited');
+
   get('note').textContent =
-    get('open').hidden || preview
+    ended || preview || mine?.choice === 'no'
       ? ''
-      : t(
-          'บันทึกเป็นสำเนา ถ้านัดเปลี่ยนให้เปิดลิงก์นี้อีกครั้ง',
-          'This saves a copy. Reopen this link for changes.',
-        );
+      : t('หากเลื่อนนัด อย่าลืมแก้เวลาในปฏิทินด้วยนะ', 'If the time changes, update your calendar copy.');
   get('guests').textContent =
     (data.going ? t('ไปด้วย ' + data.going + ' คน', data.going + ' going') : '') +
     (data.names.length ? ' · ' + data.names.join(', ') : '');
   get('question').textContent = data.closed
-    ? t('นัดนี้ผ่านไปแล้ว', 'This plan has ended')
-    : mine && !mine.choice
-      ? t('เวลาเปลี่ยน ยังไปได้ไหม?', 'The time changed. Still going?')
-      : t('ไปด้วยกันไหม?', 'Can you make it?');
-  get('response').hidden = data.closed || !get('refresh').hidden;
+    ? ended
+      ? t('นัดนี้ผ่านไปแล้ว', 'This plan has ended')
+      : t('ปิดรับคำตอบแล้ว', 'Replies closed')
+    : saved
+      ? {
+          going: t('ไปด้วย', 'You’re going'),
+          maybe: t('ยังไม่แน่', 'You replied maybe'),
+          no: t('ครั้งนี้ไม่ไป', 'You can’t make it'),
+        }[mine.choice]
+      : mine && !mine.choice
+        ? t('เวลาเปลี่ยน ยังไปได้ไหม?', 'The time changed. Still going?')
+        : t('ไปด้วยกันไหม?', 'Can you make it?');
+  get('response').hidden = saved || data.closed || !get('refresh').hidden;
   get('nick').placeholder = t('ชื่อเล่น', 'Nickname');
   get('nick').setAttribute('aria-label', get('nick').placeholder);
   get('show-label').textContent = t(
@@ -167,10 +214,12 @@ async function submit(choice) {
       when: data.event.at ?? data.event.date,
       show: get('show').checked,
     });
+    editing = false;
     save(nickKey, nick);
     get('show').checked = !!data.mine.show;
     drawGuest();
-    get('status').textContent = t('ส่งคำตอบแล้ว', 'Reply saved.');
+    get('status').textContent = '';
+    get('question').setAttribute('aria-live', 'polite');
   } catch (e) {
     const refresh = ['missing', 'moved', 'closed'].includes(e.message);
     get('status').textContent = refresh
@@ -181,7 +230,7 @@ async function submit(choice) {
     if (refresh) {
       get('lang').hidden = true;
       box.hidden = true;
-      get('open').hidden = get('cal').hidden = true;
+      get('benefit').hidden = get('follow').hidden = get('open').hidden = get('cal').hidden = true;
       get('refresh').hidden = false;
       get('refresh').textContent = t('โหลดนัดใหม่', 'Refresh plan');
       get('refresh').onclick = () => location.reload();

@@ -13,7 +13,8 @@ const tr = (a, b) => (th ? a : b);
 const civil = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 const night = matchMedia('(prefers-color-scheme:dark)'),
   reduced = matchMedia('(prefers-reduced-motion:reduce)');
-const living = !!result?.event?.cover;
+// A trail plan uses the Together scene. Standalone countdown copies keep their cover.
+const living = !!result?.event?.cover && !(snapshot && result.event.cover === 'peaks');
 let refreshCountdown;
 function livingScene(event) {
   const host = get('art'),

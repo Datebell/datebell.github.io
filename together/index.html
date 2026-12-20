@@ -343,6 +343,45 @@
       min-height: 48px;
       box-shadow: none;
     }
+    #edit-reply {
+      background: none;
+      font-size: 15px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    #rsvp #benefit {
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    #rsvp #changes {
+      margin: 8px 0;
+      font-weight: 600;
+      color: var(--text);
+    }
+    #rsvp #edit-reply {
+      min-height: 44px;
+      padding: 8px 12px;
+    }
+    #rsvp #follow.preview {
+      background: none;
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-size: 15px;
+    }
+    #follow:not([hidden]) {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 48px;
+      border-radius: 26px;
+      background: var(--action);
+      color: var(--on);
+      font-weight: 700;
+      margin: 12px 0;
+      text-decoration: none;
+    }
+    #rsvp:not([hidden]) + #open,
     #open.preview {
       background: none;
       color: var(--text);
@@ -441,6 +480,7 @@
     <section id="event"><strong id="days"></strong></section>
     <section id="rsvp" hidden>
       <p id="guests" dir="auto"></p>
+      <p id="changes" hidden></p>
       <h2 id="question"></h2>
       <fieldset id="response" aria-labelledby="question">
         <input id="nick" maxlength="24" autocomplete="nickname" dir="auto" />
@@ -451,6 +491,9 @@
         <p id="privacy"></p>
       </fieldset>
       <p id="status" role="status"></p>
+      <button id="edit-reply" hidden></button>
+      <p id="benefit" hidden></p>
+      <a id="follow" hidden></a>
       <button id="refresh" hidden></button>
     </section>
     <a id="open"></a>
